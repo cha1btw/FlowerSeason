@@ -43,7 +43,7 @@ export function adminRequestMessage(
   esc: (value: string) => string,
 ): string {
   return [
-    "📝 <b>Нова заявка</b>",
+    "<b>Нова заявка</b>",
     ...(d.title ? [`<b>${esc(d.title)}</b>`] : []),
     `${esc(when(d.startsAt))}`,
     `${esc(d.name)} · ${esc(d.phone)} · ${esc(d.messenger ?? "Telegram")}`,

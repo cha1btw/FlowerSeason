@@ -86,7 +86,7 @@ export function BookingPanel({ sessions, demo = false }: { sessions: PublicSessi
       <p className="mt-2 text-sm">Вільних місць: {session.seatsLeft}</p>
       <p className="mt-4 text-sm">{session.location}</p>
       <p className="mt-3 text-sm leading-relaxed text-neutral-600">Усі матеріали й інструменти включені. Створену роботу забираєш додому, а найкращі моменти збереже фотограф!</p>
-      {session.seatsLeft > 0 && !demo && <button type="button" onClick={() => { setSelectedId(session.id); setFormOpen(true); setTimeout(() => document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }} className="mt-6 border-b border-ink pb-2 text-sm">ЗАПИСАТИСЯ ↗</button>}
+      {session.seatsLeft > 0 && !demo && <button type="button" onClick={() => { setSelectedId(session.id); setFormOpen(true); setTimeout(() => document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }} className="mt-6 border-b border-ink pb-2 text-sm">ЗАПИСАТИСЯ</button>}
       {demo && <p className="mt-6 text-sm">Онлайн-запис відкриється після підключення розкладу.</p>}
     </article>)}</div>}
     {formOpen && selected && <form id="booking-form" action={action} className="mt-12 max-w-xl scroll-mt-24 border border-ink p-6 sm:p-8">

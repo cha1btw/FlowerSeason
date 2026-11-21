@@ -58,11 +58,11 @@ import {
   parseTime,
 } from "./wizard.ts";
 
-const BTN_NEW = "➕ Нова дата";
-const BTN_SCHEDULE = "📅 Розклад";
-const BTN_REQUESTS = "🕓 Заявки";
-const BTN_ANALYTICS = "📊 Аналітика";
-const BTN_EMAILS = "✉️ Листи";
+const BTN_NEW = "Нова дата";
+const BTN_SCHEDULE = "Розклад";
+const BTN_REQUESTS = "Заявки";
+const BTN_ANALYTICS = "Аналітика";
+const BTN_EMAILS = "Листи";
 
 const menu = new Keyboard()
   .text(BTN_NEW)
@@ -73,8 +73,9 @@ const menu = new Keyboard()
   .resized()
   .persistent();
 
-const cancelKeyboard = new InlineKeyboard().text("✖ Скасувати", "wz:cancel");
+const cancelKeyboard = new InlineKeyboard().text("Скасувати", "wz:cancel");
 const HTML = { parse_mode: "HTML" as const };
+const menuLabel = (label: string) => new RegExp(`^[^\\p{L}\\p{N}]*${label}$`, "u");
 
 const NOT_ADMIN =
   "Цей бот призначений для адміністратора записів. Щоб записатися на майстер-клас, відкрийте сайт.";
@@ -115,22 +116,22 @@ export function createBot(db: Db, token: string): Bot {
     const keyboard = new InlineKeyboard();
     if (session.status !== "cancelled") {
       keyboard
-        .text(session.status === "open" ? "🔒 Закрити продаж" : "🔓 Відкрити продаж", `st:${sessionId}`)
-        .text("✏️ Місця", `cap:${sessionId}`)
+        .text(session.status === "open" ? "Закрити продаж" : "Відкрити продаж", `st:${sessionId}`)
+        .text("Місця", `cap:${sessionId}`)
         .row()
-        .text("🕒 Дата й час", `et:${sessionId}`)
-        .text("💰 Ціна", `ep:${sessionId}`)
+        .text("Дата й час", `et:${sessionId}`)
+        .text("Ціна", `ep:${sessionId}`)
         .row()
-        .text("⏱ Тривалість", `ed:${sessionId}`)
-        .text("✏️ Назва", `en:${sessionId}`)
+        .text("Тривалість", `ed:${sessionId}`)
+        .text("Назва", `en:${sessionId}`)
         .row()
-        .text("📍 Локація", `el:${sessionId}`)
-        .text("👥 Учасники", `pl:${sessionId}`)
+        .text("Локація", `el:${sessionId}`)
+        .text("Учасники", `pl:${sessionId}`)
         .row()
-        .text("❌ Скасувати дату", `cx:${sessionId}`)
+        .text("Скасувати дату", `cx:${sessionId}`)
         .row();
     }
-    keyboard.text("⬅️ До розкладу", "sl");
+    keyboard.text("До розкладу", "sl");
 
     const text = sessionCardText(session, participants);
     if (edit) await ctx.editMessageText(text, { ...HTML, reply_markup: keyboard });
@@ -143,10 +144,10 @@ export function createBot(db: Db, token: string): Bot {
     const custom = await isCustomized(db);
     const keyboard = new InlineKeyboard();
     for (const key of TEMPLATE_KEYS) {
-      keyboard.text(`${custom.has(key) ? "✏️ " : ""}${TEMPLATE_INFO[key].label}`, `em:${key}`).row();
+      keyboard.text(`${custom.has(key) ? "Змінено · " : ""}${TEMPLATE_INFO[key].label}`, `em:${key}`).row();
     }
     const text =
-      "✉️ <b>Листи клієнтам</b>\nЦі листи система надсилає сама. Оберіть, щоб переглянути або змінити текст. ✏️ означає, що ви вже змінювали лист.";
+      "<b>Листи клієнтам</b>\nЦі листи система надсилає сама. Оберіть, щоб переглянути або змінити текст. «Змінено» означає, що ви вже редагували лист.";
     if (edit) await ctx.editMessageText(text, { ...HTML, reply_markup: keyboard });
     else await ctx.reply(text, { ...HTML, reply_markup: keyboard });
   }
@@ -160,8 +161,8 @@ export function createBot(db: Db, token: string): Bot {
 
     const text = clip(
       [
-        `✉️ <b>${esc(info.label)}</b>`,
-        `Надсилається: ${esc(info.when)}${custom.has(key) ? " · ✏️ змінено вами" : " · стандартний текст"}`,
+        `<b>${esc(info.label)}</b>`,
+        `Надсилається: ${esc(info.when)}${custom.has(key) ? " · змінено вами" : " · стандартний текст"}`,
         "",
         `<b>Тема:</b> ${esc(email.subject)}`,
         `<b>Заголовок:</b> ${esc(info.heading)} <i>(не змінюється)</i>`,
@@ -174,11 +175,11 @@ export function createBot(db: Db, token: string): Bot {
     );
 
     const keyboard = new InlineKeyboard()
-      .text("✏️ Тема", `ems:${key}`)
-      .text("✏️ Текст", `emb:${key}`)
+      .text("Тема", `ems:${key}`)
+      .text("Текст", `emb:${key}`)
       .row();
-    if (custom.has(key)) keyboard.text("↩️ Повернути стандартний", `emr:${key}`).row();
-    keyboard.text("⬅️ До листів", "eml");
+    if (custom.has(key)) keyboard.text("Повернути стандартний", `emr:${key}`).row();
+    keyboard.text("До листів", "eml");
 
     if (edit) await ctx.editMessageText(text, { ...HTML, reply_markup: keyboard });
     else await ctx.reply(text, { ...HTML, reply_markup: keyboard });
@@ -189,7 +190,7 @@ export function createBot(db: Db, token: string): Bot {
       .map((name) => `<code>{${name}}</code> — ${esc(PLACEHOLDERS[name])}`)
       .join("\n");
 
-  bot.hears(BTN_EMAILS, async (ctx) => {
+  bot.hears(menuLabel(BTN_EMAILS), async (ctx) => {
     await clearDraft(db, chatIdOf(ctx));
     await showEmailList(ctx);
   });
@@ -243,7 +244,7 @@ export function createBot(db: Db, token: string): Bot {
 
   // --- Menu buttons --------------------------------------------------------
 
-  bot.hears(BTN_NEW, async (ctx) => {
+  bot.hears(menuLabel(BTN_NEW), async (ctx) => {
     await saveDraft(db, chatIdOf(ctx), "date", {});
     await ctx.reply(
       "Нова дата. <b>Крок 1/4</b>\nНа яку дату? Напишіть у форматі <code>20.12</code>",
@@ -251,12 +252,12 @@ export function createBot(db: Db, token: string): Bot {
     );
   });
 
-  bot.hears(BTN_SCHEDULE, async (ctx) => {
+  bot.hears(menuLabel(BTN_SCHEDULE), async (ctx) => {
     await clearDraft(db, chatIdOf(ctx));
     await showSchedule(ctx);
   });
 
-  bot.hears(BTN_REQUESTS, async (ctx) => {
+  bot.hears(menuLabel(BTN_REQUESTS), async (ctx) => {
     await clearDraft(db, chatIdOf(ctx));
     const rows = await listRequests(db);
     const keyboard = new InlineKeyboard();
@@ -268,7 +269,7 @@ export function createBot(db: Db, token: string): Bot {
     await ctx.reply(requestsText(rows), { ...HTML, reply_markup: keyboard });
   });
 
-  bot.hears(BTN_ANALYTICS, async (ctx) => {
+  bot.hears(menuLabel(BTN_ANALYTICS), async (ctx) => {
     await clearDraft(db, chatIdOf(ctx));
     const [analytics, upcoming] = await Promise.all([getAnalytics(db), listAdminSessions(db)]);
     await ctx.reply(analyticsText(analytics, upcoming), HTML);
@@ -349,8 +350,8 @@ export function createBot(db: Db, token: string): Bot {
           {
             ...HTML,
             reply_markup: new InlineKeyboard()
-              .text("✅ Створити", "wz:ok")
-              .text("✖ Скасувати", "wz:cancel"),
+              .text("Створити", "wz:ok")
+              .text("Скасувати", "wz:cancel"),
           },
         );
         return;
@@ -388,7 +389,7 @@ export function createBot(db: Db, token: string): Bot {
         }
         await saveTemplate(db, key, isSubject ? { subject: checked.value } : { body: checked.value });
         await clearDraft(db, chatId);
-        await ctx.reply("✅ Збережено. Нові листи вже будуть надсилатися з цим текстом.");
+        await ctx.reply("Збережено. Нові листи вже будуть надсилатися з цим текстом.");
         await showEmailCard(ctx, key, false);
         return;
       }
@@ -417,12 +418,12 @@ export function createBot(db: Db, token: string): Bot {
           return;
         }
         const guests = await getParticipants(db, sessionId);
-        let report = `✅ Час змінено: <b>${esc(when(updated.startsAt))}</b>`;
+        let report = `Час змінено: <b>${esc(when(updated.startsAt))}</b>`;
         if (guests.length > 0) {
           const result = await notifyRescheduled(db, guests, updated, before.startsAt);
           report += `\nПовідомте учасників про новий час у месенджері.`;
           if (result.failed > 0) {
-            report += `\n⚠️ Не вдалося надіслати: ${result.failed}. Повідомте їх самі.`;
+            report += `\nНе вдалося надіслати: ${result.failed}. Повідомте їх самі.`;
           }
         }
         await ctx.reply(report, HTML);
@@ -444,7 +445,7 @@ export function createBot(db: Db, token: string): Bot {
           return;
         }
         await ctx.reply(
-          `✅ Нова ціна: <b>${esc(formatUah(priceKop))}</b>. Вона діє для нових записів, оплачені не змінюються.`,
+          `Нова ціна: <b>${esc(formatUah(priceKop))}</b>. Вона діє для нових записів, оплачені не змінюються.`,
           HTML,
         );
         await showCard(ctx, sessionId, false);
@@ -499,7 +500,7 @@ export function createBot(db: Db, token: string): Bot {
     const draft = await getDraft(db, chatId);
     await ctx.answerCallbackQuery();
     if (!draft || draft.step !== "confirm") {
-      await ctx.editMessageText("Ця форма вже неактуальна. Почніть спочатку: «➕ Нова дата».");
+      await ctx.editMessageText("Ця форма вже неактуальна. Почніть спочатку: «Нова дата».");
       return;
     }
     const session = await createSession(db, {
@@ -509,7 +510,7 @@ export function createBot(db: Db, token: string): Bot {
     });
     await clearDraft(db, chatId);
     await ctx.editMessageText(
-      `✅ Дату створено: <b>${esc(when(session.startsAt))}</b>\nВона вже на сайті: ${esc(siteUrl())}/workshops`,
+      `Дату створено: <b>${esc(when(session.startsAt))}</b>\nВона вже на сайті: ${esc(siteUrl())}/workshops`,
       HTML,
     );
   });
@@ -575,7 +576,7 @@ export function createBot(db: Db, token: string): Bot {
     guests.forEach((g, i) =>
       keyboard.text(`${i + 1}. ${g.name} · ${pluralSeats(g.seats)}`, `pp:${g.id}`).row(),
     );
-    keyboard.text("⬅️ Назад", `sc:${sessionId}`);
+    keyboard.text("Назад", `sc:${sessionId}`);
     await ctx.editMessageText(
       guests.length === 0
         ? `<b>${esc(when(session.startsAt))}</b>\nУчасників поки немає.`
@@ -594,13 +595,13 @@ export function createBot(db: Db, token: string): Bot {
     const keyboard = new InlineKeyboard();
     if (booking.status === "requested") {
       keyboard
-        .text("✅ Оплачено", `bp:${booking.id}`)
-        .text("❌ Скасувати заявку", `bc:${booking.id}`)
+        .text("Оплачено", `bp:${booking.id}`)
+        .text("Скасувати заявку", `bc:${booking.id}`)
         .row();
     } else if (booking.status === "paid") {
-      keyboard.text("❌ Скасувати запис", `bc:${booking.id}`).row();
+      keyboard.text("Скасувати запис", `bc:${booking.id}`).row();
     }
-    keyboard.text("⬅️ До учасників", `pl:${booking.sessionId}`);
+    keyboard.text("До учасників", `pl:${booking.sessionId}`);
     const state =
       booking.status === "requested" ? "очікує оплати" : booking.status === "paid" ? "оплачено" : "скасовано";
     await ctx.editMessageText(
@@ -617,8 +618,8 @@ export function createBot(db: Db, token: string): Bot {
       return;
     }
     await ctx.editMessageText(
-      `✅ Оплату підтверджено: ${participantLine(result.booking)}\nНапишіть гостю в обраний месенджер.`,
-      { ...HTML, reply_markup: new InlineKeyboard().text("⬅️ До учасників", `pl:${result.booking.sessionId}`) },
+      `Оплату підтверджено: ${participantLine(result.booking)}\nНапишіть гостю в обраний месенджер.`,
+      { ...HTML, reply_markup: new InlineKeyboard().text("До учасників", `pl:${result.booking.sessionId}`) },
     );
   });
 
@@ -638,8 +639,8 @@ export function createBot(db: Db, token: string): Bot {
       {
         ...HTML,
         reply_markup: new InlineKeyboard()
-          .text("❌ Так, скасувати", `bcy:${booking.id}`)
-          .text("⬅️ Назад", `pp:${booking.id}`),
+          .text("Так, скасувати", `bcy:${booking.id}`)
+          .text("Назад", `pp:${booking.id}`),
       },
     );
   });
@@ -652,7 +653,7 @@ export function createBot(db: Db, token: string): Bot {
       return;
     }
     const session = await getAdminSession(db, cancelled.sessionId);
-    let report = `❌ Скасовано: ${participantLine(cancelled)}`;
+    let report = `Скасовано: ${participantLine(cancelled)}`;
     if (cancelled.paidAt) {
       report += `\nПоверніть клієнту <b>${esc(formatUah(cancelled.amountKop))}</b>.`;
     }
@@ -664,7 +665,7 @@ export function createBot(db: Db, token: string): Bot {
     }
     await ctx.editMessageText(report, {
       ...HTML,
-      reply_markup: new InlineKeyboard().text("⬅️ До учасників", `pl:${cancelled.sessionId}`),
+      reply_markup: new InlineKeyboard().text("До учасників", `pl:${cancelled.sessionId}`),
     });
   });
 
@@ -675,8 +676,8 @@ export function createBot(db: Db, token: string): Bot {
       {
         ...HTML,
         reply_markup: new InlineKeyboard()
-          .text("❌ Так, скасувати", `cxy:${ctx.match[1]}`)
-          .text("⬅️ Назад", `sc:${ctx.match[1]}`),
+          .text("Так, скасувати", `cxy:${ctx.match[1]}`)
+          .text("Назад", `sc:${ctx.match[1]}`),
       },
     );
   });
@@ -700,10 +701,10 @@ export function createBot(db: Db, token: string): Bot {
     if (participants.length > 0) {
       const result = await notifyCancelled(db, participants, cancelled);
       refunds += `\n\nПовідомте учасників у месенджері.`;
-      if (result.failed > 0) refunds += `\n⚠️ Не вдалося надіслати: ${result.failed}. Повідомте їх самі.`;
+      if (result.failed > 0) refunds += `\nНе вдалося надіслати: ${result.failed}. Повідомте їх самі.`;
     }
     await ctx.editMessageText(
-      `❌ Дату скасовано: <b>${esc(when(cancelled.startsAt))}</b>\n\n${refunds}`,
+      `Дату скасовано: <b>${esc(when(cancelled.startsAt))}</b>\n\n${refunds}`,
       HTML,
     );
   });

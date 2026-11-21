@@ -22,7 +22,7 @@ export default function GatewayPage() {
           <div className="mt-5 flex justify-center"><HeroTitle /></div>
         </div>
 
-        <div className="mt-10 grid gap-10 sm:mt-12 sm:grid-cols-2 md:gap-6 lg:mt-14 lg:gap-10">
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:mt-12 md:gap-6 lg:mt-14 lg:gap-10">
           {gateway.options.map((option, index) => (
             <Link
               key={option.id}
@@ -36,7 +36,7 @@ export default function GatewayPage() {
                   alt={option.imageAlt}
                   fill
                   priority
-                  sizes="(max-width: 767px) 100vw, 50vw"
+                  sizes="(max-width: 639px) 45vw, 50vw"
                   style={{ objectPosition: option.focus }}
                   className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
                 />
@@ -46,19 +46,19 @@ export default function GatewayPage() {
                 />
               </div>
 
-              <div className="mt-5 flex items-start justify-between gap-6">
+              <div className="mt-4 flex items-start justify-between gap-2 sm:mt-5 sm:gap-6">
                 <div>
                   <p className="text-[10px] tracking-[0.18em] text-neutral-500">{option.index}</p>
-                  <h2 className="mt-2 text-[clamp(1.6rem,2.8vw,2.5rem)] font-light leading-none tracking-[-0.04em]">
+                  <h2 className="mt-2 text-[clamp(1.05rem,3.8vw,2.5rem)] font-light leading-none tracking-[-0.04em]">
                     {option.title}
                   </h2>
-                  <p className="mt-3 max-w-sm text-sm leading-relaxed text-neutral-600">
+                  <p className="mt-3 hidden max-w-sm text-sm sm:block leading-relaxed text-neutral-600">
                     {option.description}
                   </p>
-                  <p className="mt-4 text-xs tracking-[0.16em]">Explore ↗</p>
+                  <p className="mt-3 text-[10px] tracking-[0.12em] sm:mt-4 sm:text-xs">{option.cta}</p>
                 </div>
                 <span
-                  className="mt-1 grid size-12 shrink-0 place-items-center border border-ink transition-colors duration-500 group-hover:bg-ink group-hover:text-canvas group-focus-visible:bg-ink group-focus-visible:text-canvas"
+                  className="mt-1 hidden size-12 sm:grid shrink-0 place-items-center border border-ink transition-colors duration-500 group-hover:bg-ink group-hover:text-canvas group-focus-visible:bg-ink group-focus-visible:text-canvas"
                   aria-hidden="true"
                 >
                   <ArrowUpRight size={18} strokeWidth={1.3} />

@@ -9,8 +9,7 @@ export function demoSessions(now: Date = new Date()): SessionWithAvailability[] 
 
   const rows = [
     { day: 5, hour: 11, title: "РІЗДВЯНИЙ ВІНОК", durationMin: 120 },
-    { day: 12, hour: 11, title: "РІЗДВЯНИЙ ВІНОК", durationMin: 120 },
-    { day: 12, hour: 14, title: "УКРАЇНСЬКИЙ СОЛОМ’ЯНИЙ ПАВУК", durationMin: 0 },
+    { day: 12, hour: 16, title: "РІЗДВЯНИЙ ВІНОК", durationMin: 120 },
     { day: 19, hour: 11, title: "РІЗДВЯНИЙ ВІНОК", durationMin: 120 },
     { day: 26, hour: 11, title: "РІЗДВЯНИЙ ВІНОК", durationMin: 120 },
   ];

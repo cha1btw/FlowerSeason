@@ -83,13 +83,13 @@ export async function sendDueReminders(
   }
 
   if (perSession.size > 0 || failed > 0) {
-    const lines = ["📨 <b>Нагадування надіслано</b>"];
+    const lines = ["<b>Нагадування надіслано</b>"];
     for (const entry of perSession.values()) {
       lines.push(
         `${escapeTelegramHtml(formatSessionDate(entry.startsAt))} ${formatSessionTime(entry.startsAt)} · ${entry.people} учасн. · ${escapeTelegramHtml(pluralSeats(entry.seats))}`,
       );
     }
-    if (failed > 0) lines.push(`⚠️ Не вдалося надіслати: ${failed}. Спробуємо ще раз завтра.`);
+    if (failed > 0) lines.push(`Не вдалося надіслати: ${failed}. Спробуємо ще раз завтра.`);
     await notifyAdmins(lines.join("\n"));
   }
 

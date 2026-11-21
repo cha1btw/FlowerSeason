@@ -151,7 +151,7 @@ export default async function WorkshopsPage() {
               />
             </Reveal>
             <div className="mt-16 grid gap-y-12 lg:mt-24 lg:grid-cols-12 lg:gap-x-12">
-              <Reveal className="lg:col-span-5 lg:col-start-3">
+              <Reveal className="max-w-3xl lg:col-span-10 lg:col-start-3">
                 <p className="text-lg leading-relaxed sm:text-xl">
                   {page.about.description}
                 </p>
@@ -164,24 +164,13 @@ export default async function WorkshopsPage() {
                   ))}
                 </ul>
               </Reveal>
-              <Reveal delay={0.08} className="lg:col-span-4 lg:col-start-9">
-                <div className="group relative aspect-[4/5] overflow-hidden bg-line">
-                  <Image
-                    src={page.about.image}
-                    alt={page.about.imageAlt}
-                    fill
-                    sizes="(max-width: 1023px) 100vw, 33vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </div>
-              </Reveal>
             </div>
 
             <div className="mt-16 lg:mt-24">
               <MediaCarousel label="About workshops" items={[
+                { src: page.about.video, alt: page.about.videoLabel, type: "video", poster: page.about.videoPoster },
                 { src: page.about.image, alt: page.about.imageAlt },
                 ...page.about.gallery,
-                { src: page.about.video, alt: page.about.videoLabel, type: "video", poster: page.about.videoPoster },
               ]} />
             </div>
           </div>

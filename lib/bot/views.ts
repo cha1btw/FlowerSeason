@@ -14,21 +14,21 @@ export function clip(text: string): string {
 export const when = (startsAt: Date) =>
   `${formatSessionDate(startsAt)} (${formatSessionWeekday(startsAt)}), ${formatSessionTime(startsAt)}`;
 
-const statusIcon = (s: AdminSession) => (s.status === "open" ? "🟢" : "🔒");
+const statusLabel = (s: AdminSession) => s.status === "open" ? "Відкрито" : s.status === "closed" ? "Закрито" : "Скасовано";
 
 export function scheduleLine(s: AdminSession): string {
-  return `${statusIcon(s)} ${formatSessionDate(s.startsAt)} ${formatSessionTime(s.startsAt)} · ✅${s.paidSeats} 🕓${s.requestedSeats} / ${s.capacity}`;
+  return `${formatSessionDate(s.startsAt)} ${formatSessionTime(s.startsAt)} · ${s.paidSeats}/${s.capacity} оплачено · Місць у заявках: ${s.requestedSeats} · ${statusLabel(s)}`;
 }
 
 export function scheduleText(sessions: AdminSession[]): string {
   if (sessions.length === 0) {
-    return "📅 <b>Розклад</b>\n\nМайбутніх дат немає. Натисніть «➕ Нова дата».";
+    return "<b>Розклад</b>\n\nМайбутніх дат немає. Натисніть «Нова дата».";
   }
-  return "📅 <b>Розклад</b>\nОберіть дату, щоб побачити учасників:";
+  return "<b>Розклад</b>\nОберіть дату, щоб побачити учасників:";
 }
 
 export function participantLine(b: Booking): string {
-  const flag = b.status === "requested" ? "🕓 " : b.status === "paid" ? "✅ " : "";
+  const flag = b.status === "requested" ? "Заявка: " : b.status === "paid" ? "Оплачено: " : "";
   return `${flag}${esc(b.name)} · ${esc(b.phone)} · ${esc(b.messenger)} · ${esc(pluralSeats(b.seats))}`;
 }
 
@@ -36,9 +36,9 @@ export function sessionCardText(s: AdminSession, participants: Booking[]): strin
   const free = Math.max(0, s.capacity - s.paidSeats);
   const header = [
     `<b>${esc(s.title)}</b> · ${esc(when(s.startsAt))}`,
-    `${s.status === "open" ? "🟢 Продаж відкрито" : s.status === "closed" ? "🔒 Продаж закрито" : "❌ Скасовано"}`,
+    `${s.status === "open" ? "Продаж відкрито" : s.status === "closed" ? "Продаж закрито" : "Скасовано"}`,
     `Ціна: ${esc(formatUah(s.priceKop))} · Місць: ${s.capacity}`,
-    `✅ Оплачено: <b>${s.paidSeats}</b> · 🕓 Чекають оплати: ${s.requestedSeats} · Вільно: ${free}`,
+    `Оплачено: <b>${s.paidSeats}</b> · Чекають оплати: ${s.requestedSeats} · Вільно: ${free}`,
     `Виручка: ${esc(formatUah(s.revenueKop))}`,
   ].join("\n");
 
@@ -57,9 +57,9 @@ const RU_MONTH_DAY = (iso: string) => {
 
 export function requestsText(rows: { booking: Booking; startsAt: Date }[]): string {
   if (rows.length === 0) {
-    return "🕓 <b>Заявки</b>\n\nЗаявок, що чекають оплати, немає.";
+    return "<b>Заявки</b>\n\nЗаявок, що чекають оплати, немає.";
   }
-  return `🕓 <b>Заявки, що чекають оплати (${rows.length})</b>\nОберіть заявку:`;
+  return `<b>Заявки, що чекають оплати (${rows.length})</b>\nОберіть заявку:`;
 }
 
 export function analyticsText(a: Analytics, upcoming: AdminSession[]): string {
@@ -67,7 +67,7 @@ export function analyticsText(a: Analytics, upcoming: AdminSession[]): string {
     a.createdBookings === 0 ? 0 : Math.round((a.paidBookings / a.createdBookings) * 100);
 
   const lines = [
-    "📊 <b>Аналітика</b>",
+    "<b>Аналітика</b>",
     "",
     `Отримано оплат: <b>${esc(formatUah(a.revenueKop))}</b>`,
     `Оплачено: ${a.paidBookings} записів · ${esc(pluralSeats(a.paidSeats))}`,

@@ -158,8 +158,8 @@ The full go-live checklist, including the legal page and copy review, is in
 ## December 2026 workshops and local Docker
 
 `docker compose up -d --build` starts both PostgreSQL and the Next.js app at
-`http://localhost:3000`. The app applies migrations and adds the five December
-2026 meetings on first start. PostgreSQL is exposed on `localhost:5433` for
+`http://localhost:3000`. The app applies migrations and adds four Saturday wreath workshops in December
+2026 (December 12 at 16:00 Kyiv time) on first start. PostgreSQL is exposed on `localhost:5433` for
 local tools and tests. A one-time seed marker preserves edits made in the bot
 on later builds or restarts.
 

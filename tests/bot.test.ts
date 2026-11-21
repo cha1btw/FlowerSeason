@@ -106,7 +106,7 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
   };
 
   async function createViaWizard() {
-    await say("➕ Нова дата");
+    await say("Нова дата");
     await say("20.12");
     await say("18:00");
     await say("8");
@@ -120,7 +120,7 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
     await say("/start", STRANGER);
     assert.match(lastText(), /призначений для адміністратора/);
 
-    await say("➕ Нова дата", STRANGER);
+    await say("Нова дата", STRANGER);
     assert.equal(
       (await db.execute(sql`select count(*)::int as n from bot_drafts`))[0].n,
       0,
@@ -132,10 +132,17 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
     const reply = calls.find((c) => c.method === "sendMessage");
     assert.ok(reply);
     assert.ok(JSON.stringify(reply.payload.reply_markup).includes("Нова дата"));
+    assert.doesNotMatch(JSON.stringify(reply.payload), /[\p{Emoji_Presentation}\uFE0F]/u);
+  });
+
+  test("previous reply keyboards still open the plain schedule menu", async () => {
+    await say("\u{1F4C5} Розклад");
+    assert.match(lastText(), /Розклад/);
+    assert.doesNotMatch(lastText(), /[\p{Emoji_Presentation}\uFE0F]/u);
   });
 
   test("the wizard creates a date from four answers", async () => {
-    await say("➕ Нова дата");
+    await say("Нова дата");
     assert.match(lastText(), /Крок 1\/4/);
     await say("20.12");
     assert.match(lastText(), /Крок 2\/4/);
@@ -159,7 +166,7 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
   });
 
   test("bad input keeps the wizard on the same step", async () => {
-    await say("➕ Нова дата");
+    await say("Нова дата");
     await say("вчора");
     assert.match(lastText(), /Не розумію дату/);
     await say("20.12");
@@ -169,7 +176,7 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
   });
 
   test("cancelling the wizard creates nothing", async () => {
-    await say("➕ Нова дата");
+    await say("Нова дата");
     await say("20.12");
     await tap("wz:cancel");
     await say("18:00");
@@ -195,10 +202,10 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
     assert.ok(guest.ok);
     await markPaid(db, guest.booking.id);
 
-    await say("📅 Розклад");
+    await say("Розклад");
     const open = buttons().find((b) => b.callback_data === `sc:${session.id}`);
     assert.ok(open, "schedule has a button for the date");
-    assert.match(open.text, /✅2 🕓0 \/ 8/);
+    assert.match(open.text, /2\/8 оплачено · Місць у заявках: 0/);
 
     await tap(`sc:${session.id}`);
     assert.match(lastText(), /Олена/);
@@ -272,7 +279,7 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
     assert.ok(guest.ok);
     await markPaid(db, guest.booking.id);
 
-    await say("📊 Аналітика");
+    await say("Аналітика");
     assert.match(lastText(), /Отримано оплат: <b>3 600 ₴<\/b>/);
     assert.match(lastText(), /2\/8/);
   });
@@ -418,7 +425,7 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
     const waiting = await requestedGuest(session.id, 1, 2);
     await paidGuest(session.id, 2);
 
-    await say("🕓 Заявки");
+    await say("Заявки");
     assert.match(lastText(), /Заявки, що чекають оплати \(1\)/);
     const entry = buttons().find((b) => b.callback_data === `pp:${waiting.id}`);
     assert.ok(entry, "the waiting request has a button");
@@ -428,7 +435,7 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
 
   test("with no requests the owner is told so", async () => {
     await createViaWizard();
-    await say("🕓 Заявки");
+    await say("Заявки");
     assert.match(lastText(), /немає/);
   });
 
@@ -482,7 +489,7 @@ describe("telegram bot", { skip: !url && "TEST_DATABASE_URL is not set" }, () =>
   });
 
   test("the Letters button lists the five automatic emails", async () => {
-    await say("✉️ Листи");
+    await say("Листи");
     assert.match(lastText(), /Листи клієнтам/);
     const labels = buttons().map((b) => b.callback_data);
     for (const key of ["request", "paid", "reminder", "reschedule", "cancelled"]) {

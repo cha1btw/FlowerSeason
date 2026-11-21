@@ -69,5 +69,6 @@ If the test database is missing (old Docker volume):
 - Media: compress videos before adding them (H.264 mp4, ideally under 5 MB, with a
   `.webp` poster). Raw footage stays outside git (`footage/`, `video/` are ignored).
 - Keep the site copy Ukrainian; code, comments and commit messages in English.
+- No emoji in website copy, Telegram messages or bot buttons. Keep the visual style restrained and elegant.
 - After a change, open http://localhost:3000 and check the affected page, also at
   phone width.

@@ -36,8 +36,8 @@ export async function announceRequest(db: Db, bookingId: string): Promise<void> 
         reply_markup: {
           inline_keyboard: [
             [
-              { text: "✅ Оплачено", callback_data: `bp:${booking.id}` },
-              { text: "❌ Скасувати", callback_data: `bc:${booking.id}` },
+              { text: "Оплачено", callback_data: `bp:${booking.id}` },
+              { text: "Скасувати", callback_data: `bc:${booking.id}` },
             ],
           ],
         },
