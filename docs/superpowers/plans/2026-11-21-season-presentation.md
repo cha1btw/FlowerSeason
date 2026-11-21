@@ -22,7 +22,7 @@
 
 ### Task 1: Presentation
 - [x] Make gateway two columns at every width; use the matching boxes photo for business.
-- [ ] Apply the supplied personal portrait once its original file is available.
+- [x] Apply the supplied personal portrait once its original file is available.
 - [x] Remove separate workshop About image and put video first in carousel.
 - [x] Remove emoji from website copy, bot output and related fixtures; keep clear textual statuses.
 - [x] Browser checks at 320, 390 and desktop widths; exercise carousel and navigation.
@@ -48,3 +48,5 @@
 - Deferred minor: an already displayed Telegram reply keyboard refreshes after /start or /menu; old button taps remain supported.
 
 - Final checks: Docker typecheck passes; 98 tests pass, 19 pre-existing skips. Browser checks pass at 320/390/1440px, including carousel movement.
+
+- Portrait follow-up: received IMG_0571.JPG in the uploaded ZIP, converted to a 1200px WebP without retouching, and applied to the For you gateway card.
