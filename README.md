@@ -167,6 +167,12 @@ requests; existing bookings and paid amounts are retained. PostgreSQL is exposed
 local tools and tests. A one-time seed marker preserves edits made in the bot
 on later builds or restarts.
 
+`scripts/update-december-2026-availability.ts` applies the owner's December 7
+free-place correction once: December 13 11:00 = 9, December 19 11:00 = 5,
+December 19 14:00 = 4, December 26 11:00 = 5. It counts existing paid seats
+before adjusting capacity, preserves bookings, and never resets later sales
+or owner edits on rebuild.
+
 The booking form asks for a phone and a chosen messenger. New requests are
 recorded as `requested` and sent to `ADMIN_TELEGRAM_IDS` (or
 `TELEGRAM_CHAT_ID`) through `TELEGRAM_BOT_TOKEN`. Only a `paid` booking uses

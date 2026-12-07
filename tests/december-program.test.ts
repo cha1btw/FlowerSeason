@@ -39,7 +39,8 @@ describe("restaurant workshop program preparation", { skip: !url && "TEST_DATABA
     run();
     const first = await listUpcomingSessions(db, now);
     assert.deepEqual(summary(first), expected);
-    assert.ok(first.every(s => s.capacity === 10 && s.durationMin === 120));
+    assert.deepEqual(first.map(s => s.seatsLeft), [10, 9, 5, 4, 10, 5, 10]);
+    assert.ok(first.every(s => s.durationMin === 120));
     run();
     assert.deepEqual(await listUpcomingSessions(db, now), first);
     assert.equal((await db.select().from(sessions)).length, 7);
@@ -59,7 +60,8 @@ describe("restaurant workshop program preparation", { skip: !url && "TEST_DATABA
     const current = await listUpcomingSessions(db, now);
     assert.deepEqual(summary(current), expected);
     assert.equal(current[2].id, retained.id);
-    assert.equal(current[2].capacity, 8);
+    assert.equal(current[2].capacity, 7);
+    assert.equal(current[2].seatsLeft, 5);
     assert.equal(current[2].durationMin, 90);
     assert.deepEqual((await db.select().from(bookings).where(eq(bookings.id, paid.id)))[0], paid);
     assert.deepEqual((await db.select().from(bookings).where(eq(bookings.id, waiting.id)))[0], waiting);
@@ -89,6 +91,54 @@ describe("restaurant workshop program preparation", { skip: !url && "TEST_DATABA
     assert.deepEqual((await db.select().from(sessions).where(eq(sessions.id, unrelated.id)))[0], unrelated);
     assert.equal((await db.select().from(sessions)).length, 8);
     assert.deepEqual((await db.select().from(bookings).where(eq(bookings.id, unrelatedBooking.id)))[0], unrelatedBooking);
+  });
+
+  test("availability adjustment preserves paid and pending bookings and does not reset later sales or owner edits", async () => {
+    run("scripts/update-december-2026-program.ts");
+    const current = await listUpcomingSessions(db, now);
+    const target = current[3];
+    const guests = await db.insert(bookings).values([
+      { sessionId: target.id, name: "Paid guest", phone: "availability-paid", seats: 2, amountKop: 580000, status: "paid" as const },
+      { sessionId: target.id, name: "Pending guest", phone: "availability-pending", seats: 1, amountKop: 290000, status: "requested" as const },
+    ]).returning();
+    run();
+    const adjusted = (await listUpcomingSessions(db, now))[3];
+    assert.equal(adjusted.capacity, 6);
+    assert.equal(adjusted.seatsLeft, 4);
+    assert.deepEqual(await db.select().from(bookings).orderBy(bookings.phone), [...guests].sort((a, b) => a.phone.localeCompare(b.phone)));
+    await db.update(bookings).set({ status: "paid" }).where(eq(bookings.id, guests[1].id));
+    run();
+    assert.equal((await listUpcomingSessions(db, now))[3].seatsLeft, 3);
+    await db.update(sessions).set({ capacity: 5 }).where(eq(sessions.id, target.id));
+    run();
+    assert.equal((await listUpcomingSessions(db, now))[3].seatsLeft, 2);
+  });
+
+  test("availability conflict rolls back every capacity change and preserves bookings", async () => {
+    run("scripts/update-december-2026-program.ts");
+    const current = await listUpcomingSessions(db, now);
+    const [guest] = await db.insert(bookings).values({ sessionId: current[3].id, name: "Paid guest", phone: "availability-conflict", seats: 7, amountKop: 2030000, status: "paid" }).returning();
+    assert.throws(() => run(), /Availability exceeds ten places/);
+    const after = await listUpcomingSessions(db, now);
+    assert.ok(after.every(s => s.capacity === 10));
+    assert.deepEqual((await db.select().from(bookings))[0], guest);
+    assert.equal((await db.select().from(siteSettings).where(eq(siteSettings.key, "december-2026-availability-2026-12-07"))).length, 0);
+  });
+
+  test("availability adjustment refuses missing or duplicate target sessions atomically", async () => {
+    for (const duplicate of [false, true]) {
+      await db.execute(sql`truncate bookings, sessions, site_settings`);
+      run("scripts/update-december-2026-program.ts");
+      const target = (await listUpcomingSessions(db, now))[3];
+      if (duplicate) {
+        await db.insert(sessions).values({ ...target, id: undefined });
+      } else {
+        await db.update(sessions).set({ status: "closed" }).where(eq(sessions.id, target.id));
+      }
+      assert.throws(() => run("scripts/update-december-2026-availability.ts"), /Review availability target/);
+      assert.ok((await db.select().from(sessions)).every(s => s.capacity === 10));
+      assert.equal((await db.select().from(siteSettings).where(eq(siteSettings.key, "december-2026-availability-2026-12-07"))).length, 0);
+    }
   });
 
   test("duplicate target sessions abort atomically instead of moving or splitting guests", async () => {
@@ -132,7 +182,8 @@ describe("restaurant workshop program preparation", { skip: !url && "TEST_DATABA
     const current = await listUpcomingSessions(db, now);
     assert.deepEqual(summary(current), expected);
     assert.equal(current[2].id, old.id);
-    assert.equal(current[2].capacity, 8);
+    assert.equal(current[2].capacity, 6);
+    assert.equal(current[2].seatsLeft, 5);
     assert.deepEqual((await db.select().from(bookings).where(eq(bookings.id, booking.id)))[0], booking);
   });
 
