@@ -35,6 +35,13 @@ export const metadata: Metadata = {
     title: page.seo.title,
     description: page.seo.description,
     url: "/workshops",
+    images: [siteContent.seo.ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: page.seo.title,
+    description: page.seo.description,
+    images: [siteContent.seo.ogImage.url],
   },
 };
 

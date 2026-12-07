@@ -15,7 +15,12 @@ export const siteContent = {
     title: "Christmas by Flower Season — святкові рішення для бізнесу",
     description:
       "Святкове оформлення, корпоративні подарунки, Christmas workshops і flower bar для команд, клієнтів та подій.",
-    ogImage: "/og.jpg",
+    ogImage: {
+      url: "/media/link-preview-wreath.jpg",
+      width: 960,
+      height: 1280,
+      alt: "Різдвяний вінок зі свічкою та сушеними апельсинами від Flower Season",
+    },
   },
   gateway: {
     seo: {

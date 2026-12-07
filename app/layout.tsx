@@ -29,20 +29,13 @@ export const metadata: Metadata = {
     title: siteContent.gateway.seo.title,
     description: siteContent.gateway.seo.description,
     siteName: siteContent.brand.shortName,
-    images: [
-      {
-        url: siteContent.seo.ogImage,
-        width: 1200,
-        height: 630,
-        alt: siteContent.hero.imageAlt,
-      },
-    ],
+    images: [siteContent.seo.ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteContent.gateway.seo.title,
     description: siteContent.gateway.seo.description,
-    images: [siteContent.seo.ogImage],
+    images: [siteContent.seo.ogImage.url],
   },
   icons: {
     icon: [

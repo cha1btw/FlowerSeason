@@ -20,10 +20,13 @@ export const metadata: Metadata = {
     title: siteContent.seo.title,
     description: siteContent.seo.description,
     url: "/business",
+    images: [siteContent.seo.ogImage],
   },
   twitter: {
+    card: "summary_large_image",
     title: siteContent.seo.title,
     description: siteContent.seo.description,
+    images: [siteContent.seo.ogImage.url],
   },
 };
 
