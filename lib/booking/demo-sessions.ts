@@ -1,18 +1,14 @@
 import { kyivDateParts, kyivLocalToUtc } from "../time.ts";
 import type { SessionWithAvailability } from "./service.ts";
+import { DECEMBER_2026_PROGRAM } from "./december-2026-program.ts";
 
 // Sample dates shown while no database is connected. They are always in the
 // next December still ahead of us, so the page never looks stale.
 export function demoSessions(now: Date = new Date()): SessionWithAvailability[] {
   const today = kyivDateParts(now);
-  const year = today.month === 12 && today.day > 20 ? today.year + 1 : today.year;
-
-  const rows = [
-    { day: 5, hour: 11, title: "РІЗДВЯНИЙ ВІНОК", durationMin: 120 },
-    { day: 12, hour: 16, title: "РІЗДВЯНИЙ ВІНОК", durationMin: 120 },
-    { day: 19, hour: 11, title: "РІЗДВЯНИЙ ВІНОК", durationMin: 120 },
-    { day: 26, hour: 11, title: "РІЗДВЯНИЙ ВІНОК", durationMin: 120 },
-  ];
+  const lastDay = Math.max(...DECEMBER_2026_PROGRAM.map(row => row.day));
+  const year = today.month === 12 && today.day > lastDay ? today.year + 1 : today.year;
+  const rows = DECEMBER_2026_PROGRAM;
 
   return rows.flatMap((row) => {
     const startsAt = kyivLocalToUtc(year, 12, row.day, row.hour, 0);
@@ -21,11 +17,11 @@ export function demoSessions(now: Date = new Date()): SessionWithAvailability[] 
       {
         id: `demo-${row.day}-${row.hour}`,
         title: row.title,
-        location: "Matilda · провулок Чеховський, 4, Київ",
+        location: row.location,
         startsAt,
-        durationMin: row.durationMin,
+        durationMin: 120,
         capacity: 10,
-        priceKop: 290_000,
+        priceKop: row.priceKop,
         status: "open" as const,
         createdAt: now,
         seatsTaken: 0,

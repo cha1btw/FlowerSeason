@@ -7,4 +7,4 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 EXPOSE 3000
-CMD ["sh", "-c", "npm run db:migrate && node scripts/seed-december-2026.ts && npm run dev -- --hostname 0.0.0.0"]
+CMD ["sh", "-c", "node --env-file-if-exists=.env.local scripts/prepare-db.ts && npm run dev -- --hostname 0.0.0.0"]

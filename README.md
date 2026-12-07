@@ -158,8 +158,12 @@ The full go-live checklist, including the legal page and copy review, is in
 ## December 2026 workshops and local Docker
 
 `docker compose up -d --build` starts both PostgreSQL and the Next.js app at
-`http://localhost:3000`. The app applies migrations and adds four Saturday wreath workshops in December
-2026 (December 12 at 16:00 Kyiv time) on first start. PostgreSQL is exposed on `localhost:5433` for
+`http://localhost:3000`. The app applies migrations and prepares seven December 2026 workshop sessions
+from `lib/booking/december-2026-program.ts`. The December restaurant program has
+mini wreaths (1800 UAH) on December 12 and 20, and classical wreaths (2900 UAH)
+on December 13, 19 and 26. December 19 and 26 each have 11:00 and 14:00 sessions.
+The calendar design stays the same. Superseded legacy sessions are closed for new
+requests; existing bookings and paid amounts are retained. PostgreSQL is exposed on `localhost:5433` for
 local tools and tests. A one-time seed marker preserves edits made in the bot
 on later builds or restarts.
 
